@@ -1,4 +1,5 @@
-import { EMOTIONS, HYBRID_COMBINATIONS, getHybridDetails } from './emotions';
+import { EMOTIONS, getHybridDetails } from './emotions';
+import { generateId } from '../utils/storage';
 
 const SAMPLE_STORIES = [
   "Walking along the rain-soaked pavement as streetlights reflected like liquid gold.",
@@ -35,11 +36,14 @@ export function generateDemoMemories() {
     const story = SAMPLE_STORIES[index % SAMPLE_STORIES.length];
     
     demoMemories.push({
+      id: generateId('demo'),
       emotion: emotionId,
       secondaryEmotion: null,
       title: `Pure ${emotion.name.charAt(0).toUpperCase() + emotion.name.slice(1)}: ${getPureTitle(emotionId)}`,
       description: story,
-      date: now - (timeOffset * 86400000 + (index * 3600000 * 4))
+      date: now - (timeOffset * 86400000 + (index * 3600000 * 4)),
+      isCore: emotionId === 'joy' || emotionId === 'nostalgia',
+      photos: []
     });
     timeOffset += 1.5;
   });
@@ -54,11 +58,14 @@ export function generateDemoMemories() {
       const story = SAMPLE_STORIES[(comboIndex + 5) % SAMPLE_STORIES.length];
 
       demoMemories.push({
+        id: generateId('demo'),
         emotion: e1,
         secondaryEmotion: e2,
         title: `${hybridMeta.title}`,
-        description: `${story} — ${hybridMeta.description}`,
-        date: now - (timeOffset * 86400000 + (comboIndex * 1800000 * 2))
+        description: `${story} - ${hybridMeta.description}`,
+        date: now - (timeOffset * 86400000 + (comboIndex * 1800000 * 2)),
+        isCore: (e1 === 'joy' && e2 === 'sadness') || (e1 === 'joy' && e2 === 'nostalgia'),
+        photos: []
       });
 
       timeOffset += 1.2;

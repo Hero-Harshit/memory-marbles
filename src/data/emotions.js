@@ -1,13 +1,13 @@
-import joyImg from '../assets/Joy.png';
-import sadnessImg from '../assets/Sadness.png';
-import angerImg from '../assets/Anger.png';
-import fearImg from '../assets/Fear.png';
-import disgustImg from '../assets/Disgust.png';
-import anxietyImg from '../assets/Anxiety.png';
-import envyImg from '../assets/Envy.png';
-import ennuiImg from '../assets/Ennui.png';
-import embarrassImg from '../assets/Embarrass.png';
-import nostalgiaImg from '../assets/Nostalgia.png';
+import joyImg from '../assets/Joy.webp';
+import sadnessImg from '../assets/Sadness.webp';
+import angerImg from '../assets/Anger.webp';
+import fearImg from '../assets/Fear.webp';
+import disgustImg from '../assets/Disgust.webp';
+import anxietyImg from '../assets/Anxiety.webp';
+import envyImg from '../assets/Envy.webp';
+import ennuiImg from '../assets/Ennui.webp';
+import embarrassImg from '../assets/Embarrass.webp';
+import nostalgiaImg from '../assets/Nostalgia.webp';
 
 export const EMOTIONS = {
   // Inside Out 1
@@ -119,8 +119,8 @@ export const EMOTIONS = {
   },
   embarrass: {
     id: 'embarrass',
-    name: 'embarrass',
-    label: 'Embarrass 🌸',
+    name: 'Embarrassment',
+    label: 'Embarrassment 🌸',
     era: 'io2',
     image: embarrassImg,
     description: 'For the blushing and the hiding the vulnerability that makes you human and draws you closer to others.',
@@ -149,7 +149,7 @@ export const HYBRID_COMBINATIONS = {
   'joy-sadness': {
     title: 'Bittersweet',
     subtitle: 'The Riley Classic',
-    description: 'When joy and sorrow share the exact same light — crying because it was beautiful and gone.'
+    description: 'When joy and sorrow share the exact same light, crying because it was beautiful and gone.'
   },
   'joy-nostalgia': {
     title: 'Golden Hour',
@@ -283,7 +283,7 @@ export function getHybridDetails(primaryId, secondaryId) {
 
   const title = hybridMeta ? hybridMeta.title : `${primary.name.charAt(0).toUpperCase() + primary.name.slice(1)} & ${secondary.name.charAt(0).toUpperCase() + secondary.name.slice(1)}`;
   const subtitle = hybridMeta ? hybridMeta.subtitle : 'Dual-Emotion Swirl';
-  const description = hybridMeta ? hybridMeta.description : `A complex swirl where ${primary.name} and ${secondary.name} interlace into one memory marble.`;
+  const description = hybridMeta ? hybridMeta.description : `A complex swirl where ${primary.name.toLowerCase()} and ${secondary.name.toLowerCase()} interlace into one memory marble.`;
 
   // Dynamic animated swirling liquid dual-tone gradient
   const gradient = `conic-gradient(from 140deg at 50% 50%, ${primary.color} 0deg, ${secondary.color} 130deg, ${primary.color} 260deg, ${secondary.color} 360deg)`;

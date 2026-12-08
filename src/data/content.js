@@ -24,12 +24,21 @@ export const CONTENT = {
     hybridToggleSubtitle: 'Create an Inside Out 2 style dual-tone swirling marble',
     secondaryTabsIO1: 'IO 1',
     secondaryTabsIO2: 'IO 2',
+    coreToggleTitle: '🌟 Mark as Core Memory',
+    coreToggleSubtitle: 'Highlight this defining moment with a luminous golden halo on your shelf',
+    dateLabel: 'Memory Date',
+    photosLabel: 'Photo Attachments (Optional, up to 4)',
+    photosHint: 'Click to upload or drop photos here. Compressed locally on your device.',
     inputTitlePlaceholder: 'Memory Title',
     textareaPlaceholderDefault: 'How does it feel today? Describe your memory...',
     textareaPlaceholderPrefix: 'Write down your ',
     textareaPlaceholderSuffix: ' memory...',
     submitBtnPure: 'Preserve Memory',
     submitBtnHybrid: 'Preserve Hybrid Memory',
+    blankPreviewTitle: 'Blank Glass Sphere',
+    blankPreviewSubtitle: 'Waiting for Emotion',
+    blankPreviewDesc: 'Choose a primary emotion on the left to infuse this crystal sphere with color and light.',
+    blankPreviewBadge: 'Unassigned Orb',
     errors: {
       missingPrimary: 'Please select a primary emotion for your memory marble.',
       missingSecondary: 'Please pick a secondary emotion to blend, or turn off hybrid mode.',
@@ -39,21 +48,25 @@ export const CONTENT = {
     notifications: {
       pureSuccess: 'Memory added to your museum!',
       hybridSuccessPrefix: 'Swirled a ',
-      hybridSuccessSuffix: ' memory into your museum!'
+      hybridSuccessSuffix: ' memory into your museum!',
+      photoAdded: 'Photo attached and optimized locally.'
     }
   },
   myMuseum: {
     heroTitle: 'My Museum of Memories',
     heroSubtitle: 'Walk through the chambers of your mind and hold your past to the light.',
+    searchPlaceholder: 'Search memories by title, story, or emotion...',
     filters: {
       formLabel: 'Form:',
       eraLabel: 'Era:',
       chamberLabel: 'Chamber:',
       sortLabel: 'Sort:',
+      viewLabel: 'Layout:',
       formOptions: {
         all: 'All Types',
         pure: 'Pure Orbs',
-        hybrid: '🌀 Hybrid Swirls'
+        hybrid: '🌀 Hybrid Swirls',
+        core: '🌟 Core Only'
       },
       eraOptions: {
         all: 'All Eras',
@@ -64,6 +77,10 @@ export const CONTENT = {
       sortOptions: {
         newest: 'Recent Memories',
         oldest: 'Older Memories'
+      },
+      viewOptions: {
+        unified: 'Unified Shelf',
+        chambers: 'Emotion Chambers'
       }
     },
     emptyMuseum: {
@@ -73,12 +90,22 @@ export const CONTENT = {
     },
     emptyFilter: {
       title: 'No Marbles Match Filters',
-      description: 'Try resetting your filters to explore your memory catalog.',
+      description: 'Try adjusting your search or resetting your filters to explore your memory catalog.',
       button: 'Reset Filters'
     },
     shelfTitlePrefix: 'All Preserved Memories',
+    coreShelfTitle: '🌟 Core Memory Vault',
     modal: {
-      preservedOnPrefix: 'Preserved on '
+      preservedOnPrefix: 'Preserved on ',
+      editBtn: 'Edit',
+      deleteBtn: 'Shatter',
+      saveBtn: 'Save Changes',
+      cancelBtn: 'Cancel',
+      confirmDeleteTitle: 'Shatter this memory marble?',
+      confirmDeleteText: 'This memory will be permanently removed from your museum.',
+      confirmDeleteBtn: 'Yes, Shatter Marble',
+      editSuccess: 'Memory updated!',
+      deleteSuccess: 'Memory marble shattered.'
     }
   },
   profile: {
@@ -89,14 +116,17 @@ export const CONTENT = {
       title: 'Your Stats',
       subtitle: 'A quick overview of your memory collection.',
       totalLabel: 'Total Memories:',
-      dominantLabel: 'Dominant Emotion:'
+      dominantLabel: 'Dominant Emotion:',
+      coreLabel: 'Core Memories:',
+      photosLabel: 'Illustrated Memories:',
+      topHybridLabel: 'Signature Blend:'
     },
     activity: {
       title: 'Activity Log',
       subtitle: 'Keep track of your recent memory entries.',
-      lastCreatedLabel: 'Last Memory Created:'
+      lastCreatedLabel: 'Latest Memory Entry:'
     },
-    privacyDisclaimer: 'Your memories are safe, private, and your data stays on your device. 🔮',
+    privacyDisclaimer: 'Your memories are safe, private, and stored locally in your browser via IndexedDB. 🔮',
     inventory: {
       title: 'Emotional Inventory',
       subtitle: 'A breakdown of emotions present in your memories.',
@@ -129,6 +159,14 @@ export const CONTENT = {
         title: 'Random Dancing',
         description: 'Marbles bob and glow randomly. If disabled, they move in sync.'
       },
+      pixieDust: {
+        title: 'Pixie Dust Cursor Trail',
+        description: 'Leave gentle sparkles behind your cursor as you explore.'
+      },
+      showLabels: {
+        title: 'Always Show Marble Labels',
+        description: 'Keep marble dates and hybrid titles visible without hovering.'
+      },
       speed: {
         title: 'Hovering Speed',
         description: 'How fast the marbles move (0 to 10).'
@@ -156,10 +194,10 @@ export const CONTENT = {
     },
     dataManagement: {
       exportTitle: 'Export Collections',
-      exportDescription: 'Download all your memory marbles as a secure JSON document.',
+      exportDescription: 'Download all your memory marbles and attached photos as a JSON backup.',
       exportButton: 'Export Backup',
       importTitle: 'Import Collections',
-      importDescription: 'Restore memories from a previously exported JSON backup.',
+      importDescription: 'Restore or merge memories from a previously exported JSON backup.',
       importButton: 'Import Backup',
       resetTitle: 'Marble Reset',
       resetDescription: 'Deletes all memories from the museum.',
@@ -171,11 +209,15 @@ export const CONTENT = {
     },
     alerts: {
       importSuccess: 'Memories imported successfully!',
+      importMergedPrefix: 'Merged ',
+      importMergedSuffix: ' memories into your museum!',
       importError: 'Failed to import: Invalid JSON file structure.',
       exportSuccess: 'Memories exported successfully!',
       exportEmpty: 'No memories to export.',
-      clearWarning1: "⚠️ WARNING: This will permanently delete all your precious memories. This action CANNOT be undone!\n\nAre you absolutely sure you want to proceed?",
-      clearWarning2: "🔥 FINAL CONFIRMATION:\nAre you 100% sure? All memory marbles will be shattered forever.",
+      clearTitle1: 'Clear Entire Museum?',
+      clearWarning1: 'This will permanently delete all your preserved memory marbles and attached photos. This action cannot be undone.',
+      clearTitle2: 'Final Confirmation',
+      clearWarning2: 'Are you 100% sure? All memory marbles in your vault will be shattered forever.',
       clearSuccess: 'Museum cleared. All marbles shattered.',
       settingUpdated: 'Setting updated!',
       themeUpdatedPrefix: 'Theme font set to ',
@@ -188,26 +230,29 @@ export const CONTENT = {
     sections: {
       whatIsThis: {
         title: 'What is this?',
-        p1: 'Do you remember the first time something simple — a movie, a moment, a realization — quietly rearranged something inside you?',
+        p1: 'Do you remember the first time something simple, like a movie, a moment, or a quiet realization, gently rearranged something inside you?',
         p2: 'For me, it was understanding that emotions are not enemies to be controlled, but companions to be understood. Joy cannot exist without sadness, and anger is the fire that tells you something matters.',
         p3: 'Memory Marbles was born from that feeling.',
         p4: 'This is your space. A tiny, private corner of the internet where your memories exist without noise or judgment. No timelines. No followers. No likes. No performance. Just you, standing in a quiet museum of your own life watching the past glow softly in your hands.'
       },
       whyIBuiltThis: {
         title: 'Why I built this',
-        p1: 'As a frontend developer learning my craft, I didn’t want to build something forgettable. Not another dry todo tracker or standard weather forecast dashboard.',
-        p2: 'I wanted to create something deeply personal. Something I would return to. Something that felt… alive.',
-        p3: 'No productivities. No optimizations. Just pure reflection. This project is growing, evolving, and mine. Maybe it will become a safe place for you too.'
+        p1: "As a frontend developer learning my craft, I didn't want to build something forgettable. Not another dry todo tracker or standard weather forecast dashboard.",
+        p2: 'I wanted to create something deeply personal. Something I would return to. Something that felt... alive.',
+        p3: 'No productivity pressure. No algorithms. Just pure reflection. This project is complete in spirit, built as a quiet sanctuary you can return to whenever you need.'
       },
       techDetails: {
         title: 'Technical & Privacy Details',
-        p1: 'Fully Client-Side: Built with React, JSX, and Vite. Your memories never touch any remote server, database, or analytics tracker.',
-        p2: 'Device Storage: Your data stays on your device. Everything is stored securely in your local storage, 100% private, fully offline, and belongs completely to you.',
-        p3: 'No Accounts: No logins, no passwords, no email trackers. Just open it and begin holding your history.'
+        p1Label: 'Fully Client-Side:',
+        p1Text: 'Built with React 19, JSX, and Vite. Your memories and photos never touch any remote server, database, or analytics tracker.',
+        p2Label: 'Device Storage:',
+        p2Text: 'Your data stays on your device. Memories and compressed photo attachments are stored locally in IndexedDB, 100% private and offline-ready.',
+        p3Label: 'No Accounts:',
+        p3Text: 'No logins, no passwords, no email trackers. Just open it and begin holding your history.'
       },
       theMarbles: {
         title: 'The Marbles',
-        p1: 'Every memory you preserve becomes something tangible — a glowing, spherical marble of light.',
+        p1: 'Every memory you preserve becomes something tangible: a glowing, spherical marble of light.',
         list: [
           { emoji: '🟡', name: 'Joy', desc: 'warmth lingering after the moment passes' },
           { emoji: '🔵', name: 'Sadness', desc: 'quiet depth making everything meaningful' },
@@ -217,7 +262,7 @@ export const CONTENT = {
           { emoji: '🟠', name: 'Anxiety', desc: 'planner preparing for the unseen' },
           { emoji: '🌀', name: 'Envy', desc: 'wishing well showing what you hope to become' },
           { emoji: '🍷', name: 'Ennui', desc: 'cool rest when the world gets noisy' },
-          { emoji: '🌸', name: 'Embarrass', desc: 'sweet vulnerability that makes you human' },
+          { emoji: '🌸', name: 'Embarrassment', desc: 'sweet vulnerability that makes you human' },
           { emoji: '🍂', name: 'Nostalgia', desc: 'warm reflection on the beauty of days gone by' }
         ],
         footerQuote: 'Click a marble, and it opens. Not just as database text, but as a bubble of feelings that you lived and survived.'

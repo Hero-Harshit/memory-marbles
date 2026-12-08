@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import Navbar from './components/Navbar';
 import CreateMemory from './components/CreateMemory';
 import MyMuseum from './components/MyMuseum';
@@ -7,101 +7,96 @@ import AboutUs from './components/AboutUs';
 import PixieDust from './components/PixieDust';
 import Profile from './components/Profile';
 import { FONT_OPTIONS } from './data/fonts';
+import {
+  loadMemoriesFromStorage,
+  saveMemoriesToStorage,
+  loadMarbleSettings,
+} from './utils/storage';
 import './App.css';
 
+const VALID_PAGES = ['create', 'museum', 'profile', 'settings', 'about'];
+
+function getPageFromHash() {
+  if (typeof window === 'undefined') return 'create';
+  const hash = window.location.hash.replace(/^#\/?/, '').toLowerCase();
+  return VALID_PAGES.includes(hash) ? hash : 'create';
+}
+
 export default function App() {
-  // Page Routing State: 'create', 'museum', 'settings', 'about'
-  const [activePage, setActivePage] = useState('create');
-  
-  // Memories State
+  const [activePage, setActivePageState] = useState(getPageFromHash);
   const [allMemories, setAllMemories] = useState([]);
-  
-  // Custom Username State
-  const [userName, setUserName] = useState('User');
+  const [isHydrated, setIsHydrated] = useState(false);
 
-  // Custom Font Style State
-  const [selectedFont, setSelectedFont] = useState('cute');
+  const [userName, setUserName] = useState(() => {
+    try {
+      const stored = localStorage.getItem('otherdata');
+      if (stored) {
+        const parsed = JSON.parse(stored);
+        if (parsed.userName) return parsed.userName;
+      }
+    } catch (e) {
+      console.error('Failed to load user name:', e);
+    }
+    return 'User';
+  });
 
-  // Custom Success Banner State
+  const [selectedFont, setSelectedFont] = useState(() => {
+    try {
+      const stored = localStorage.getItem('selectedFont');
+      if (stored && FONT_OPTIONS.some((f) => f.id === stored)) {
+        return stored;
+      }
+    } catch (e) {
+      console.error('Failed to load selected font:', e);
+    }
+    return 'cute';
+  });
+
+  const [marbleSettings, setMarbleSettings] = useState(loadMarbleSettings);
+
   const [notification, setNotification] = useState({
     active: false,
     text: '',
-    bulletColor: '#fff'
+    bulletColor: '#fff',
   });
+  const notificationTimerRef = useRef(null);
 
-  // Marble Customization State
-  const [marbleSettings, setMarbleSettings] = useState({
-    showAuras: true,
-    magneticRepulsion: true,
-    randomDancing: true,
-    hoverSpeed: 5,
-    hoverIntensity: 5,
-    marbleSize: 5,
-    marbleDensity: 5
-  });
-
-  // Load initial data from localStorage
-  useEffect(() => {
-    try {
-      const storedMemories = localStorage.getItem('allmemories');
-      if (storedMemories) {
-        const parsed = JSON.parse(storedMemories);
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          setAllMemories(parsed);
-        } else if (!storedMemories) {
-          // Empty initial visit
-          setAllMemories([]);
-        }
-      } else {
-        // Initial sample starter memories on first visit
-        const starterMemories = [
-          {
-            emotion: 'joy',
-            secondaryEmotion: null,
-            title: 'Sunlit Afternoon',
-            description: 'Laughing so hard with friends on a warm summer evening that my chest hurt from smiling.',
-            date: Date.now() - 86400000 * 4
-          },
-          {
-            emotion: 'joy',
-            secondaryEmotion: 'sadness',
-            title: 'Graduation Day',
-            description: 'Standing in the crowd, happy for the future yet aching to say goodbye to four incredible years.',
-            date: Date.now() - 86400000 * 2
-          },
-          {
-            emotion: 'nostalgia',
-            secondaryEmotion: 'joy',
-            title: 'Old Photo Album',
-            description: 'Finding an old polaroid from a childhood road trip and feeling an instant rush of warmth.',
-            date: Date.now() - 86400000 * 1
-          }
-        ];
-        setAllMemories(starterMemories);
-        localStorage.setItem('allmemories', JSON.stringify(starterMemories));
-      }
-
-      const storedOtherData = localStorage.getItem('otherdata');
-      if (storedOtherData) {
-        const parsed = JSON.parse(storedOtherData);
-        if (parsed.userName) {
-          setUserName(parsed.userName);
-        }
-      }
-
-      const storedMarbleSettings = localStorage.getItem('marbleSettings');
-      if (storedMarbleSettings) {
-        setMarbleSettings(JSON.parse(storedMarbleSettings));
-      }
-
-      const storedFont = localStorage.getItem('selectedFont');
-      if (storedFont && FONT_OPTIONS.some((f) => f.id === storedFont)) {
-        setSelectedFont(storedFont);
-      }
-    } catch (e) {
-      console.error('Failed to load localStorage data:', e);
+  const setActivePage = useCallback((page) => {
+    const next = VALID_PAGES.includes(page) ? page : 'create';
+    setActivePageState(next);
+    if (typeof window !== 'undefined' && window.location.hash !== `#${next}`) {
+      window.location.hash = next;
     }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
+
+  // Sync browser Back/Forward hash navigation
+  useEffect(() => {
+    const handleHashChange = () => {
+      setActivePageState(getPageFromHash());
+    };
+    window.addEventListener('hashchange', handleHashChange);
+    return () => window.removeEventListener('hashchange', handleHashChange);
+  }, []);
+
+  // Hydrate memories from IndexedDB (with automatic localStorage migration)
+  useEffect(() => {
+    let active = true;
+    loadMemoriesFromStorage().then((loaded) => {
+      if (!active) return;
+      setAllMemories(loaded);
+      setIsHydrated(true);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  // Persist memories whenever updated after initial hydration
+  useEffect(() => {
+    if (!isHydrated) return;
+    saveMemoriesToStorage(allMemories);
+  }, [allMemories, isHydrated]);
 
   // Dynamically apply selected font to root CSS variables
   useEffect(() => {
@@ -115,45 +110,67 @@ export default function App() {
     }
   }, [selectedFont]);
 
-  // Display Custom Glass Notification
-  const triggerNotification = (text, bulletColor = '#fff') => {
+  // Clean up notification timer on unmount
+  useEffect(() => {
+    return () => {
+      if (notificationTimerRef.current) {
+        clearTimeout(notificationTimerRef.current);
+      }
+    };
+  }, []);
+
+  const triggerNotification = useCallback((text, bulletColor = '#fff') => {
+    if (notificationTimerRef.current) {
+      clearTimeout(notificationTimerRef.current);
+    }
     setNotification({
       active: true,
       text,
-      bulletColor
+      bulletColor,
     });
-
-    setTimeout(() => {
+    notificationTimerRef.current = setTimeout(() => {
       setNotification((prev) => ({
         ...prev,
-        active: false
+        active: false,
       }));
+      notificationTimerRef.current = null;
     }, 2800);
-  };
+  }, []);
 
-  // Render current page dynamically
   const renderPage = () => {
+    if (!isHydrated) {
+      return (
+        <div className="hydrating-vault-state">
+          <div className="marble-3d hydrating-orb" />
+          <p>Opening your memory vault...</p>
+        </div>
+      );
+    }
+
     switch (activePage) {
       case 'create':
         return (
-          <CreateMemory 
-            allMemories={allMemories} 
+          <CreateMemory
+            allMemories={allMemories}
             setAllMemories={setAllMemories}
+            setActivePage={setActivePage}
             triggerNotification={triggerNotification}
           />
         );
       case 'museum':
         return (
-          <MyMuseum 
+          <MyMuseum
             allMemories={allMemories}
+            setAllMemories={setAllMemories}
             setActivePage={setActivePage}
             marbleSettings={marbleSettings}
+            triggerNotification={triggerNotification}
           />
         );
       case 'settings':
         return (
-          <Settings 
-            allMemories={allMemories} 
+          <Settings
+            allMemories={allMemories}
             setAllMemories={setAllMemories}
             userName={userName}
             setUserName={setUserName}
@@ -165,19 +182,15 @@ export default function App() {
           />
         );
       case 'profile':
-        return (
-          <Profile 
-            allMemories={allMemories}
-            userName={userName}
-          />
-        );
+        return <Profile allMemories={allMemories} userName={userName} />;
       case 'about':
         return <AboutUs />;
       default:
         return (
-          <CreateMemory 
-            allMemories={allMemories} 
+          <CreateMemory
+            allMemories={allMemories}
             setAllMemories={setAllMemories}
+            setActivePage={setActivePage}
             triggerNotification={triggerNotification}
           />
         );
@@ -186,29 +199,29 @@ export default function App() {
 
   return (
     <div className="app-container museum-theme">
-      <PixieDust />
-      {/* Top Banner Notification */}
-      <div className={`glass-panel notification-banner ${notification.active ? 'active' : ''}`}>
-        <span 
-          className="notification-bullet" 
-          style={{ 
+      {marbleSettings.pixieDust !== false && <PixieDust />}
+      <div
+        className={`glass-panel notification-banner ${notification.active ? 'active' : ''}`}
+        role="status"
+        aria-live="polite"
+      >
+        <span
+          className="notification-bullet"
+          style={{
             backgroundColor: notification.bulletColor,
-            color: notification.bulletColor
-          }} 
+            color: notification.bulletColor,
+          }}
         />
         <span>{notification.text}</span>
       </div>
 
-      {/* Header and Drawer Navigations */}
-      <Navbar 
-        activePage={activePage} 
-        setActivePage={setActivePage} 
+      <Navbar
+        activePage={activePage}
+        setActivePage={setActivePage}
+        memoryCount={allMemories.length}
       />
 
-      {/* Dynamic Main Page Content */}
-      <main className="page-content">
-        {renderPage()}
-      </main>
+      <main className="page-content">{renderPage()}</main>
     </div>
   );
 }

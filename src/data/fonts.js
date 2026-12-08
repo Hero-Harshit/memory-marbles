@@ -7,7 +7,7 @@ export const FONT_OPTIONS = [
     sampleText: 'Every memory is a glowing sphere of light.',
     headingFont: "'Fredoka', 'Quicksand', sans-serif",
     bodyFont: "'Quicksand', 'Nunito', sans-serif",
-    description: 'Soft, rounded, bouncy & bubbly — playful Pixar storybook feel.'
+    description: 'Soft, rounded, bouncy & bubbly, with a playful Pixar storybook feel.'
   },
   {
     id: 'fairytale',
